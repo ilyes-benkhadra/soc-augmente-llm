@@ -37,4 +37,6 @@ Wazuh 4.14, auditd, Security Onion 2.4 (Suricata, Zeek, Elasticsearch), Docker, 
 
 ## Note
 
+**Projet en cours : il n'est pas encore terminé.** Certaines parties (pipeline LLM, évaluation, rapport) sont encore à faire et marquées *à venir* ci-dessus.
+
 Lab strictement isolé, à but pédagogique. Les adresses IP sont celles d'un réseau privé de laboratoire. Aucun secret (mot de passe, clé, jeton) n'est versionné.
