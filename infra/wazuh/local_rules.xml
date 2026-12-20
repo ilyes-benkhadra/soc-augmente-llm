@@ -1,0 +1,111 @@
+<!-- Local rules -->
+
+<!-- Modify it at your will. -->
+<!-- Copyright (C) 2015, Wazuh Inc. -->
+
+<!-- Example -->
+<group name="local,syslog,sshd,">
+
+  <!--
+  Dec 10 01:02:02 host sshd[1234]: Failed none for root from 1.1.1.1 port 1066 ssh2
+  -->
+  <rule id="100001" level="5">
+    <if_sid>5716</if_sid>
+    <srcip>1.1.1.1</srcip>
+    <description>sshd: authentication failed from IP 1.1.1.1.</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+</group>
+
+<group name="local,web,attack,sql_injection,">
+    <rule id="100201" level="10">
+    <if_sid>31103, 31106, 31164, 31165, 31170, 31171</if_sid>
+    <url type="pcre2">(?i)(union|select|%27|'|--)</url>
+    <description>injection SQL depuis $(srcip) sur $(url)</description>
+    <mitre>
+	<id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="local,web,attack,sql_injection,juice_shop,">
+    <rule id="100202" level="10">
+    <match>loginAdminChallenge|loginBenderChallenge|loginJimChallenge|unionSqlInjectionChallenge|dbSchemaChallenge</match>
+    <description>Juice Shop : défi d'injection SQL résolu (attaque réussie)</description>
+    <mitre>
+        <id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="local,attack,log4shell,">
+    <rule id="100203" level="12">
+    <url>{jndi:|%7Bjndi|%7bjndi|jndi:ldap|jndi:rmi|jndi:dns|{lower:|{upper:|{::-</url>
+    <description>Log4Shell (CVE-2021-44228): charge JNDI depuis $(srcip) sur $(url)</description>
+    <mitre>
+        <id>T1190</id>
+    </mitre>
+  </rule>
+
+    <rule id="100204" level="12">
+    <match>{jndi:|%7Bjndi|%7bjndi|jndi:ldap|jndi:rmi|jndi:dns|{lower:|{upper:|{::-</match>
+    <description>Log4Shell (CVE-2021-44228): charge JNDI dans un log applicatif</description>
+    <mitre>
+        <id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="local,attack,log4shell,">
+  <rule id="100205" level="10">
+    <match>ldap://|ldaps://|rmi://|iiop://</match>
+    <description>Log4Shell possible : schéma JNDI dans un log, charge substituée par Log4j</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+</group>
+
+
+<group name="local,audit,reverse_shell,">
+  <rule id="100206" level="12">
+    <if_sid>80792</if_sid>
+    <field name="audit.command">^nc$|^ncat$|^netcat$|^socat$</field>
+    <description>Outil de reverse shell exécuté : $(audit.command) par uid $(audit.auid)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+</group>
+
+<!--
+  100207 / 100208 : brute force RDP (Bureau a distance Windows).
+  100207 : echec de connexion RDP. On part de l'echec Windows (60122) et on
+  garde ceux venus du reseau : le champ ipAddress contient une IP source
+  (le \. exige la presence d'un point). Ca ecarte les echecs locaux au
+  clavier, qui n'ont pas d'IP source.
+  100208 : brute force. 8 echecs (100207) en 120 s depuis la meme IP => niveau 10.
+  Teste par une attaque Hydra reelle (champ logonType d'origine remplace par
+  ipAddress car les echecs RDP ne portent pas de logonType).
+-->
+<group name="local,rdp,attack,">
+  <rule id="100207" level="5">
+    <if_sid>60122</if_sid>
+    <field name="win.eventdata.ipAddress">\.</field>
+    <description>Echec de connexion RDP depuis $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authfailed,rdp,</group>
+  </rule>
+  <rule id="100208" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>100207</if_matched_sid>
+    <same_source_ip/>
+    <description>Brute force RDP - plusieurs echecs depuis la meme IP</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authfailures,rdp,attack,</group>
+  </rule>
+</group>

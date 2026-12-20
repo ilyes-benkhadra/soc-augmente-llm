@@ -1,0 +1,55 @@
+# --- Secrets : ne jamais commiter ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.ovpn
+id_rsa*
+secrets/
+passwords.txt
+mots_de_passe.txt
+*.secret
+
+# --- Gros fichiers (modèles, VM, captures) ---
+*.gguf
+*.safetensors
+*.bin
+*.pt
+models/
+*.ova
+*.vdi
+*.vmdk
+*.qcow2
+*.iso
+*.pcap
+*.pcapng
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# --- Docker / Wazuh (données des volumes, certificats générés) ---
+infra/**/wazuh-data/
+infra/**/config/wazuh_indexer_ssl_certs/
+*.log
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Résultats temporaires d'exécution ---
+eval/runs/
+pipeline/outputs/
+
+# --- Éditeurs / système ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

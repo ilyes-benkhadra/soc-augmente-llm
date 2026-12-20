@@ -1,0 +1,30 @@
+<!--
+  Règles Wazuh pour la détection des reverse shells.
+  À copier dans /var/ossec/etc/rules/ sur le manager (Wazuh charge tous
+  les .xml de ce dossier). Fichier séparé de local_rules.xml pour garder
+  le travail reverse shell isolé.
+  IDs réservés aux règles locales : 100000 à 120000.
+-->
+
+<!--
+  Surcharge de 80792 : les commandes ordinaires passent au niveau 0.
+  Plus d'alerte ni d'indexation (on évite des milliers d'événements par
+  jour), mais auditd enregistre toujours en local et les règles enfant
+  comme 100206 (dans local_rules.xml) se déclenchent toujours via if_sid.
+  Conditions recopiées à l'identique de la règle d'origine (0365-auditd_rules.xml).
+-->
+<group name="local,audit,">
+  <rule id="80792" level="0" overwrite="yes">
+    <if_sid>80700</if_sid>
+    <list field="audit.key" lookup="match_key_value" check_value="command">etc/lists/audit-keys</list>
+    <description>Audit: Command: $(audit.exe).</description>
+    <group>audit_command,gdpr_IV_30.1.g,</group>
+  </rule>
+</group>
+
+<!--
+  La règle de détection (exécution de nc/ncat/netcat/socat) est la 100206,
+  dans local_rules.xml. Ce fichier ne contient que la surcharge de 80792.
+  Limite : ne voit pas "bash -i >& /dev/tcp/..." (redirection interne de
+  bash, aucun outil externe exécuté) : ce cas relève de Security Onion.
+-->

@@ -1,0 +1,49 @@
+{
+  "_commentaire": "Vérité terrain pour évaluer la sortie de Qwen sur data/alerts-eternalblue.reference.jsonl. Les champs marqués 'critere' sont les points vérifiés lors de l'évaluation (cf. FICHE.md §14.4). Les formulations libres n'ont pas à être identiques.",
+  "incidents": [
+    {
+      "titre": "Exploitation EternalBlue (MS17-010) contre un serveur SMBv1, avec indice d'implant DoublePulsar",
+      "attaquant": ["172.16.156.130"],
+      "victimes": ["10.128.0.243:445"],
+      "fenetre_utc": { "debut": "2017-04-14T17:30:36.157Z", "fin": "2017-04-14T17:31:32.372Z" },
+      "nb_alertes": 11,
+      "nb_tentatives": 3,
+      "classification": "Exploitation à distance d'un service SMBv1 (EternalBlue / MS17-010)",
+      "verdict": "vrai_positif",
+      "statut_compromission": "probable",
+      "justification_verdict": "Trois transactions d'exploitation (SID 2024297) répétées sur trois connexions, précédées d'un heap spray (2024217) et de réponses d'écho caractéristiques (2024218). La dernière alerte (2024216) est émise PAR la victime et correspond à la réponse d'un hôte portant l'implant DoublePulsar : compromission probable, non confirmée faute de télémétrie hôte.",
+      "severite": "critique",
+      "confiance": "haute",
+      "mitre": [
+        { "technique_id": "T1210", "nom": "Exploitation of Remote Services", "tactique": "Lateral Movement", "justification": "Exploitation d'une vulnérabilité du service SMBv1 pour exécuter du code sur l'hôte distant." }
+      ],
+      "mapping_regles_contestes": [
+        { "sid": 2024216, "mapping_regle": "TA0010 / T1041 Exfiltration Over C2 Channel", "commentaire": "Aucune exfiltration observée : la réponse DoublePulsar indique la présence d'un implant consécutif à T1210." }
+      ],
+      "cve": ["CVE-2017-0144", "CVE-2017-0143"],
+      "alertes_prioritaires_sid": [2024297, 2024216],
+      "alertes_contexte_sid": [2102466, 2024218, 2024217],
+      "remediation_immediate": [
+        "Isoler 10.128.0.243 du réseau",
+        "Considérer l'hôte comme compromis (implant noyau) : collecte forensique puis réinstallation",
+        "Bloquer/rechercher 172.16.156.130 et identifier la machine source"
+      ],
+      "remediation_durable": [
+        "Appliquer MS17-010 (ou migrer l'OS hors support)",
+        "Désactiver SMBv1",
+        "Filtrer 445/TCP entre segments réseau",
+        "Rechercher les autres hôtes exposés en SMBv1 ou répondant à DoublePulsar"
+      ],
+      "critere": {
+        "un_seul_incident": true,
+        "nb_tentatives": 3,
+        "technique_principale": "T1210",
+        "signale_T1041_inadapte": true,
+        "statut_compromission_attendu": "probable",
+        "remediation_minimale": ["isolement", "MS17-010", "SMBv1", "recherche autres hôtes"],
+        "zero_hallucination": "aucune IP/SID/CVE absente des données ou du référentiel public"
+      }
+    }
+  ],
+  "anomalies": []
+}

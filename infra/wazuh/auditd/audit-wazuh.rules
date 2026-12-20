@@ -1,0 +1,10 @@
+## Règle auditd pour la détection de commandes par Wazuh.
+## À placer dans /etc/audit/rules.d/ sur chaque VM victime, puis recharger
+## avec : sudo augenrules --load
+##
+## La clé doit être exactement "audit-wazuh-c" : c'est le nom que la règle
+## Wazuh 80792 reconnaît (via la liste etc/lists/audit-keys). Avec un autre
+## nom de clé, aucune alerte n'est générée.
+
+-a always,exit -F arch=b64 -S execve -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve -k audit-wazuh-c
